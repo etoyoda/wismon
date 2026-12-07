@@ -250,11 +250,16 @@ class App
   def wnm_scan
     Dir.glob(@path).each{|gzfn|
       puts "scanning #{gzfn}"
-      TarReader.open(gzfn){|tar|
-	tar.each_entry{|ent|
-	  wnm_parse(ent.name, ent.read)
-	}
-      }
+      begin
+        TarReader.open(gzfn){|tar|
+          tar.each_entry{|ent|
+            wnm_parse(ent.name, ent.read)
+          }
+        }
+      rescue => e
+        warn "#{gzfn}: corrupted archive: #{e}"
+        next
+      end
     }
     puts "scan elapsed #{Time.now-@invoked_at}, #{@db_did.size} dids"
   rescue Interrupt => e
@@ -276,14 +281,14 @@ class App
       did,entnam,data=@wget.harvest
       if data.nil?
         break if @wget.done?
-	sleep 0.1
-	next
+        sleep 0.1
+        next
       end
       @mutex.synchronize {
         puts "writing #{entnam} #{data.bytesize}"
-	@otar.add(entnam, data)
-	@db_did[did][:done]=true
-	@dlfiles+=1
+        @otar.add(entnam, data)
+        @db_did[did][:done]=true
+        @dlfiles+=1
       }
     end
   end

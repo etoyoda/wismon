@@ -235,7 +235,12 @@ class App
   def wnm_parse topic, json
     return unless @rtopic === topic
     return if json.nil?
-    rec=JSON.parse(json)
+    begin
+      rec=JSON.parse(json)
+    rescue JSON::ParserError => e
+      warn "broken json: #{e}"
+      return
+    end
     did = rec['properties']['data_id']
     row=did_parse(did)
     return unless filter(row)

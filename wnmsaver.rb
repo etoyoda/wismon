@@ -107,7 +107,9 @@ begin
       }
     end
   end
-rescue MQTT::ProtocolException
+rescue MQTT::ProtocolException => e
+  warn "MQTT exception #{Time.now}"
+  warn e.full_message
   retry
 rescue Timeout::Error
   retry

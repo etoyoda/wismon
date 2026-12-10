@@ -227,13 +227,11 @@ class App
   def initialize argv
     @bufrdbdir='/nwp/share/bufrconv'
     @files=[]
-    @gcsel='jp-jma-global-cache'
     @tpsel='(synop|temp|ship|wind-profile|buoys)'
     @mod=1
     @rem=0
     for arg in argv
       case arg
-      when /^--gc=/ then @gccel=$'
       when /^--topic=/ then @tpsel=$'
       when /^--mod=/ then @mod=Integer($')
       when /^--rem=/ then @rem=Integer($')
